@@ -396,6 +396,18 @@ describe('parseReceivedInvoice', () => {
     ]);
   });
 
+  it('reads the seller tax id from a tax scheme with no scheme id, not the trade-register number', () => {
+    const nonVatSeller = UBL_INVOICE.replace(
+      '<cbc:CompanyID>RO12345678</cbc:CompanyID>\n        <cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>',
+      '<cbc:CompanyID>12345678</cbc:CompanyID>\n        <cac:TaxScheme />'
+    ).replace(
+      '<cbc:RegistrationName>Exemplu SRL</cbc:RegistrationName>',
+      '<cbc:RegistrationName>Exemplu SRL</cbc:RegistrationName>\n        <cbc:CompanyID>J2026000000001</cbc:CompanyID>'
+    );
+
+    expect(parseReceivedInvoice(nonVatSeller).supplierVatCode).toBe('12345678');
+  });
+
   it('reads a 384 corrective (storno) with its original-invoice reference', () => {
     const corrective = UBL_INVOICE.replace(
       '<cbc:IssueDate>2026-08-01</cbc:IssueDate>',
