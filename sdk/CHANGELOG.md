@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.0.7] - 2026-12-11
+
+### Fixed
+
+- UBL `supplierVatCode`: a seller whose `cac:PartyTaxScheme` has no tax scheme ID (common for suppliers that are not VAT payers) now returns that scheme's `CompanyID`. Before, the parser skipped it and returned the trade-register number from `PartyLegalEntity/CompanyID`.
+
 ## [2.0.6] - 2026-11-13
 
 ### Added

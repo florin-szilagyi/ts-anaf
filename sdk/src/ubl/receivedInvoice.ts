@@ -263,6 +263,9 @@ const ublVatIdOf = (party: unknown): string | null =>
     )
   );
 
+const ublTaxIdOf = (party: unknown): string | null =>
+  firstText(...asArray(at(party, 'PartyTaxScheme')).map((scheme) => at(scheme, 'CompanyID')));
+
 const ciiVatIdOf = (party: unknown): string | null =>
   textOf(
     at(
@@ -540,7 +543,10 @@ const parseUbl = (root: XmlObject, rootKind: 'invoice' | 'credit_note'): Receive
       at(supplierParty, 'PartyLegalEntity', 'RegistrationName'),
       at(supplierParty, 'PartyName', 'Name')
     ),
-    supplierVatCode: ublVatIdOf(supplierParty) ?? textOf(at(supplierParty, 'PartyLegalEntity', 'CompanyID')),
+    supplierVatCode:
+      ublVatIdOf(supplierParty) ??
+      ublTaxIdOf(supplierParty) ??
+      textOf(at(supplierParty, 'PartyLegalEntity', 'CompanyID')),
     supplierAddress: ublAddressOf(at(supplierParty, 'PostalAddress')),
     notes: textsOf(asArray(at(root, 'Note'))),
     supplierContact: ublContactOf(supplierParty),
